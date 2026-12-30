@@ -61,6 +61,7 @@ struct QuestionScene: View {
         Text(verbatim: (exchange.answer.flatMap(exchange.question.statement)
              ?? (exchange.language == .english ? "" : exchange.question.english)).settled)
             .font(.subheadline)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .fixedSize(horizontal: false, vertical: true)
     }
 

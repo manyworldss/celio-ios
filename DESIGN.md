@@ -30,5 +30,5 @@ One green card and one plate move between every screen. Whatever is on the card 
 Welcome completed, card language, and the haptics setting. Answers are forgotten when you tap Done, and your name when the app closes.
 
 ## Taking pictures
-In a Debug build, add launch arguments such as `-startAt answers -exchangeLanguage fr`. The names are in `Rehearsal.swift`. On `claude/` branches, GitHub builds the app and saves a picture of every screen (Actions, then the newest run, then "pictures").
+In a Debug build, add launch arguments such as `-startAt answers -exchangeLanguage fr`. The names are in `Rehearsal.swift`. On `claude/` branches, GitHub builds the app and saves a picture of every screen, plus a film of the whole flow (Actions, then the newest run, then Artifacts). `-startAt tour` walks through every screen by itself.
 
