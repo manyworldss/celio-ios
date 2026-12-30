@@ -43,6 +43,9 @@ jobs:
         run: xcrun simctl boot "iPhone 17"
       - name: Take pictures
         run: bash .github/pictures.sh
+      - name: Small previews in the log
+        if: always()
+        run: bash .github/previews.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
