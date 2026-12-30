@@ -13,7 +13,7 @@ struct ContentView: View {
     @Bindable var exchange: Exchange
     @State private var voice: Voice
     @State private var wheel: Wheel
-    @State private var message: LocalizedStringKey?
+    @State private var message: LocalizedStringResource?
 
     init(exchange: Exchange) {
         self.exchange = exchange
@@ -69,7 +69,7 @@ struct ContentView: View {
         exchange.open(.home)
     }
 
-    private func show(_ message: LocalizedStringKey) {
+    private func show(_ message: LocalizedStringResource) {
         self.message = message
         Task {
             try? await Task.sleep(for: .seconds(1.9))
@@ -87,16 +87,16 @@ private struct Haptics: ViewModifier {
     func body(content: Content) -> some View {
         content
             .sensoryFeedback(.selection, trigger: exchange.screen) { old, _ in isOn && old != .opening }
-            .sensoryFeedback(.selection, trigger: exchange.language) { isOn && exchange.screen != .opening }
+            .sensoryFeedback(.selection, trigger: exchange.language) { _, _ in isOn && exchange.screen != .opening }
             .sensoryFeedback(.impact(weight: .medium), trigger: exchange.answers) { _, new in isOn && !new.isEmpty }
             .sensoryFeedback(.impact(flexibility: .soft), trigger: voice.isSpeaking) { _, isSpeaking in isOn && isSpeaking }
-            .sensoryFeedback(.success, trigger: exchange.copies) { isOn }
+            .sensoryFeedback(.success, trigger: exchange.copies) { _, _ in isOn }
     }
 }
 
 /// A short message under the camera, such as "Copied".
 private struct Toast: View {
-    let message: LocalizedStringKey?
+    let message: LocalizedStringResource?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -115,7 +115,7 @@ private struct Toast: View {
         .animation(.arrive, value: message != nil)
         .allowsHitTesting(false)
         .onChange(of: message != nil) {
-            if let message { AccessibilityNotification.Announcement(Text(message)).post() }
+            if let message { AccessibilityNotification.Announcement(String(localized: message)).post() }
         }
     }
 }
