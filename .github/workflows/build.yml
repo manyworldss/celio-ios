@@ -28,6 +28,15 @@ jobs:
             -enable-upcoming-feature InferIsolatedConformances
 
   pictures:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phone: iPhone 17
+            sets: light tour dark languages large contrast opening
+          - phone: iPhone 13 mini
+            sets: small
+    name: ${{ matrix.phone }}
     runs-on: xcode-27
     timeout-minutes: 30
     env:
@@ -41,15 +50,18 @@ jobs:
             -destination "generic/platform=iOS Simulator" -derivedDataPath build ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|BUILD|error " | sort -u
       - name: Start an iPhone
-        run: xcrun simctl boot "iPhone 17"
+        run: |
+          xcrun simctl list runtimes
+          xcrun simctl create Celio "${{ matrix.phone }}"
+          xcrun simctl boot Celio
       - name: Take pictures
         timeout-minutes: 20
-        run: bash .github/pictures.sh light dark opening tour languages contrast large small ios26
+        run: bash .github/pictures.sh ${{ matrix.sets }}
       - name: Small previews in the log
         if: always()
         run: bash .github/previews.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pictures
+          name: ${{ matrix.phone }}
           path: pictures

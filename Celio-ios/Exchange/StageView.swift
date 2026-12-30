@@ -72,7 +72,8 @@ struct StageView: View {
             .padding(.trailing, Metrics.edge)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .opacity(exchange.screen.hasLanguageMenu ? 1 - pulled * 2.5 : 0)
-            .animation(.easeOut(duration: 0.25), value: exchange.screen)
+            .animation(exchange.screen.hasLanguageMenu ? .easeOut(duration: 0.2).delay(0.1) : .easeOut(duration: 0.13),
+                       value: exchange.screen.hasLanguageMenu)
             .allowsHitTesting(exchange.screen.hasLanguageMenu)
             .accessibilityHidden(!exchange.screen.hasLanguageMenu)
     }
@@ -143,6 +144,7 @@ private struct CardView: View {
             screens
                 .transaction(value: place) { $0.animation = nil }
             PlateCenter(radius: layout.place(on: exchange.screen).radius, showsCode: showsCode)
+                .geometryGroup()
                 .position(place.plate)
                 .animation(move(.plate), value: place)
         }
@@ -154,6 +156,8 @@ private struct CardView: View {
                 .shadow(color: Color(red: 0.03, green: 0.165, blue: 0.14).opacity(0.3), radius: 6, y: 5)
         }
         .foregroundStyle(CelioColor.onCard)
+        // The card moves as one piece. Without this, each word would take its own way to the new spot.
+        .geometryGroup()
         .offset(x: place.card.minX, y: place.card.minY)
         .animation(move(.card), value: place)
         .onAppear { isLaid = true }

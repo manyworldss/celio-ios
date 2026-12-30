@@ -22,6 +22,7 @@ struct LanguageMenu: View {
             .frame(height: Metrics.nav)
             .contentShape(.capsule)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .menuStyle(.button)
         .buttonStyle(.plain)
         .floating(in: .capsule)

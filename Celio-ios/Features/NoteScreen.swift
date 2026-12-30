@@ -84,6 +84,8 @@ struct NoteGround: View {
         .padding(.top, layout.top)
         .padding(.bottom, layout.bottom)
         .foregroundStyle(CelioColor.ink)
+        // The note itself keeps growing. The controls around it stop here to leave it room.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .onChange(of: exchange.includesName) { _, isOn in isNaming = isOn && exchange.name.isEmpty }
         .onChange(of: exchange.screen) { isNaming = false }
     }

@@ -74,6 +74,7 @@ struct CardScene: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .frame(width: Metrics.sideButton)
     }
 
@@ -142,11 +143,18 @@ struct CardTag: View {
     var trailing = ""
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(verbatim: leading)
-            Spacer(minLength: 12)
-            Text(verbatim: trailing)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: leading)
+                Spacer(minLength: 12)
+                Text(verbatim: trailing)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: leading)
+                Text(verbatim: trailing)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .font(.subheadline.weight(.medium))
         .lineLimit(1)
         .minimumScaleFactor(0.7)

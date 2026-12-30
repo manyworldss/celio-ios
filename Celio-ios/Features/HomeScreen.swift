@@ -102,7 +102,7 @@ struct HomeScene: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .arrives(1)
-                Text(verbatim: english.intro.joined(separator: " "))
+                Text(verbatim: english.intro.joined(separator: " ").settled)
                     .foregroundStyle(CelioColor.onCardSoft)
                     .frame(maxWidth: 320, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)

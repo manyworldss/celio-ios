@@ -14,7 +14,7 @@ struct WelcomeScene: View {
             .minimumScaleFactor(0.6)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            Text("Celio tells restaurant staff about your celiac disease, in their language and out loud.")
+            Text("Celio tells restaurant staff about your celiac disease, in their language and out\u{A0}loud.")
                 .foregroundStyle(CelioColor.onCardSoft)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 16)

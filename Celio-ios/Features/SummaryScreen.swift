@@ -6,13 +6,19 @@ struct SummaryScene: View {
     var body: some View {
         Text("What they\ntold you")
             .headline(layout.isCompact ? 44 : 52)
-            .minimumScaleFactor(0.6)
+            .lineLimit(2)
+            .minimumScaleFactor(0.5)
             .accessibilityAddTraits(.isHeader)
-            .frame(width: 270, alignment: .leading)
+            .frame(width: roomBesidePlate, alignment: .leading)
             .padding(.top, Metrics.hidden + layout.top + layout.gapUnderNav)
             .padding(.leading, Metrics.text)
             .arrives(0)
             .measuresWords(on: .answers, in: layout)
+    }
+
+    private var roomBesidePlate: CGFloat {
+        let place = layout.place(on: .answers)
+        return max(100, place.plate.x - place.radius - 8 - Metrics.text)
     }
 }
 
@@ -20,6 +26,8 @@ struct SummaryScene: View {
 struct SummaryGround: View {
     @Environment(Exchange.self) private var exchange
     @Environment(StageLayout.self) private var layout
+    /// At large text sizes the answers don't all fit, so they scroll.
+    @State private var scrolls = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -31,9 +39,12 @@ struct SummaryGround: View {
                             .arrives(1.5 + Double(question.rawValue) * 2, from: 60)
                     }
                 }
+                .padding(.horizontal, Metrics.edge)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .scrollClipDisabled()
+            .onScrollGeometryChange(for: Bool.self) { $0.contentSize.height > $0.containerSize.height + 1 } action: { scrolls = $1 }
+            .scrollClipDisabled(!scrolls)
+            .padding(.horizontal, -Metrics.edge)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("stage")) } action: { layout.leaveGap($0, on: .answers) }
             Text("Celio can’t tell you if a meal is safe. It only shows what they told you.")
                 .font(.subheadline)
@@ -41,6 +52,7 @@ struct SummaryGround: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .arrives(5)
             Button("Done") { exchange.open(.home) }
                 .buttonStyle(PillStyle())
