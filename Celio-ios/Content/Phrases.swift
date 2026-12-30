@@ -66,6 +66,6 @@ nonisolated struct VoiceTiming: Decodable, Sendable {
 nonisolated extension String {
     /// French puts a space before ? ! : and ; and it must not break there.
     var keepingPunctuationAttached: String {
-        replacing(/ (?<mark>[?!:;])/) { "\u{A0}\($0.output.mark)" }
+        replacing(/\ ([?!:;])/) { "\u{A0}\($0.output.1)" }
     }
 }
