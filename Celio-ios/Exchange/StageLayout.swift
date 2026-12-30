@@ -64,8 +64,9 @@ final class StageLayout {
         switch screen {
         case .opening, .welcome:
             let above = size.height - words
-            let radius = max(80, min(size.width / 2 - edge, PlateView.radius, (above - top) / 2 - 10))
-            let middle = screen == .opening ? size.height / 2 : top + (above - top) / 2
+            let widest: CGFloat = min(size.width / 2 - edge, PlateView.radius)
+            let radius: CGFloat = max(80, min(widest, (above - top) / 2 - 10))
+            let middle: CGFloat = screen == .opening ? size.height / 2 : top + (above - top) / 2
             return Place(card: full, corner: 0, plate: CGPoint(x: size.width / 2, y: middle), radius: radius)
         case .home:
             let radius = max(56, min(164, (gap.height - words) * 0.58))
@@ -73,30 +74,34 @@ final class StageLayout {
                          plate: CGPoint(x: gap.width - radius * 0.72, y: gap.height - radius * 0.56), radius: radius)
         case .card:
             let y = size.height - bottom - cardButtons / 2
-            let radius = min(isCompact ? 116 : 148, max(56, y - wordsTop - words - 12))
-            return Place(card: full, corner: 0,
-                         plate: CGPoint(x: size.width - edge - Metrics.sideButton - edge - radius, y: y), radius: radius)
+            let room: CGFloat = y - wordsTop - words - 12
+            let radius: CGFloat = min(isCompact ? 116 : 148, max(56, room))
+            let buttons: CGFloat = edge + Metrics.sideButton + edge
+            return Place(card: full, corner: 0, plate: CGPoint(x: size.width - buttons - radius, y: y), radius: radius)
         case .questions:
-            let radius = min(isCompact ? 92 : 108, max(64, (gap.height - words - 12) / 1.74))
+            let room: CGFloat = (gap.height - words - 12) / 1.74
+            let radius: CGFloat = min(isCompact ? 92 : 108, max(64, room))
             return Place(card: gap, corner: Metrics.cardCorner,
                          plate: CGPoint(x: gap.width - radius * 0.74, y: gap.height - radius * 0.74), radius: radius)
         case .answers:
             // The card hangs down from above the screen, and the answers overlap its lower edge.
             let radius: CGFloat = isCompact ? 68 : 80
-            return Place(card: CGRect(x: 0, y: -Metrics.hidden, width: size.width, height: gap.minY + 48 + Metrics.hidden),
-                         corner: 40,
-                         plate: CGPoint(x: size.width - edge - radius, y: Metrics.hidden + top + gapUnderNav + radius),
-                         radius: radius)
+            let hidden = Metrics.hidden
+            let card = CGRect(x: 0, y: -hidden, width: size.width, height: gap.minY + 48 + hidden)
+            let plate = CGPoint(x: size.width - edge - radius, y: hidden + top + gapUnderNav + radius)
+            return Place(card: card, corner: 40, plate: plate, radius: radius)
         case .note:
-            let room = (gap.height - words - 12) / 1.56
+            let room: CGFloat = (gap.height - words - 12) / 1.56
             let radius = min(132, max(72, room))
-            return Place(card: gap, corner: Metrics.cardCorner,
-                         plate: CGPoint(x: gap.width - radius * 0.72,
-                                        y: room < 72 ? words + 12 + radius : gap.height - radius * 0.56),
-                         radius: radius)
+            let y: CGFloat = room < 72 ? words + 12 + radius : gap.height - radius * 0.56
+            let plate = CGPoint(x: gap.width - radius * 0.72, y: y)
+            return Place(card: gap, corner: Metrics.cardCorner, plate: plate, radius: radius)
         }
     }
 
     /// The plate has slipped so far under a long note that the letters in its middle would be cut.
-    var noteCoversPlate: Bool { ((gaps[.note]?.height ?? 0) - (words[.note] ?? 0) - 12) / 1.56 < 72 }
+    var noteCoversPlate: Bool {
+        let room: CGFloat = (gaps[.note]?.height ?? 0) - (words[.note] ?? 0) - 12
+        return room / 1.56 < 72
+    }
 }
