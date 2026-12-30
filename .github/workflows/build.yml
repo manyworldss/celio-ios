@@ -10,12 +10,11 @@ permissions:
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
-env:
-  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 jobs:
   # A minute instead of ten, so a mistake in the Swift shows up right away.
+  # It uses the iOS 26 tools, the oldest iPhone software Celio runs on.
   swift:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +30,8 @@ jobs:
   pictures:
     runs-on: xcode-27
     timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
       - name: Build
