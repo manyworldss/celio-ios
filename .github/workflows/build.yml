@@ -1,4 +1,5 @@
-# Builds Celio on GitHub's Mac for every push to a claude/ branch.
+# Builds Celio on GitHub's Mac and takes a picture of each screen in the simulator.
+# Runs for claude/ branches only, or by hand from the Actions tab.
 name: Build
 on:
   push:
@@ -6,16 +7,31 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: xcode-27
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
-      - name: What is on this Mac
+      - name: Start an iPhone
         run: |
-          ls -d /Applications/Xcode*.app
-          xcodebuild -version
-          xcrun simctl list runtimes
-      - name: Can it open the project
-        run: xcodebuild -list -project Celio-ios.xcodeproj
+          xcrun simctl list devices available | grep -E "^--|iPhone 17"
+          xcrun simctl boot "iPhone 17" || true
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Celio-ios.xcodeproj -scheme Celio-ios -configuration Debug \
+            -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|BUILD|error " | sort -u
+      - name: Take pictures
+        run: bash .github/pictures.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: pictures
