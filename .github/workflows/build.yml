@@ -57,9 +57,6 @@ jobs:
       - name: Take pictures
         timeout-minutes: 20
         run: bash .github/pictures.sh ${{ matrix.sets }}
-      - name: Small previews in the log
-        if: always()
-        run: bash .github/previews.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
