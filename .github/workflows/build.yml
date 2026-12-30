@@ -10,24 +10,37 @@ permissions:
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 jobs:
-  build:
+  # A minute instead of ten, so a mistake in the Swift shows up right away.
+  swift:
     runs-on: xcode-27
-    timeout-minutes: 25
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Start an iPhone
+      - name: Check the Swift
         run: |
-          xcrun simctl list devices available | grep -E "^--|iPhone 17"
-          xcrun simctl boot "iPhone 17" || true
+          find Celio-ios -name "*.swift" -print0 | xargs -0 xcrun -sdk iphonesimulator swiftc -typecheck \
+            -target arm64-apple-ios26.0-simulator -swift-version 6 -D DEBUG \
+            -default-isolation MainActor \
+            -enable-upcoming-feature MemberImportVisibility \
+            -enable-upcoming-feature NonisolatedNonsendingByDefault \
+            -enable-upcoming-feature InferIsolatedConformances
+
+  pictures:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
       - name: Build
         run: |
           set -o pipefail
           xcodebuild build -project Celio-ios.xcodeproj -scheme Celio-ios -configuration Debug \
-            -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath build \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|BUILD|error " | sort -u
+      - name: Start an iPhone
+        run: xcrun simctl boot "iPhone 17"
       - name: Take pictures
         run: bash .github/pictures.sh
       - uses: actions/upload-artifact@v4

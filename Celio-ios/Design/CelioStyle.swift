@@ -1,137 +1,191 @@
 import SwiftUI
 
+/// Light is ivory and green. Dark is near-black with one teal for whatever you press.
 enum CelioColor {
-    static let background = Color("bg")
-    static let surface = Color("surface")
+    static let background = Color("background")
     static let ink = Color("ink")
-    static let secondaryInk = Color("ink2")
-    static let tertiaryInk = Color("ink3")
-    static let line = Color("line")
+    static let soft = Color("soft")
+    static let paper = Color("paper")
+    static let sunk = Color("sunk")
     static let action = Color("action")
     static let onAction = Color("onAction")
-    static let sage = Color("sage")
-    static let sageInk = Color("sageInk")
-    static let stamp = Color("stamp")
-    static let fill = Color("fill")
-    static let caution = Color("cautionBg")
-    static let cautionInk = Color("cautionInk")
-    static let staffBackground = Color("staffBg")
-    static let staffInk = Color("staffInk")
-    static let staffSecondary = Color("staffSub")
+    static let heard = Color("heard")
+    static let picked = Color("picked")
+    static let onPicked = Color("onPicked")
+
+    static let cardTop = Color("cardTop")
+    static let cardBottom = Color("cardBottom")
+    static let onCard = Color("onCard")
+    static let onCardSoft = Color("onCardSoft")
+    static let cardAction = Color("cardAction")
+    static let onCardAction = Color("onCardAction")
+    static let sand = Color("sand")
+    static let onSand = Color("onSand")
+    static let playTop = Color("playTop")
+    static let playBottom = Color("playBottom")
+    static let onPlay = Color("onPlay")
+    static let playArc = Color("playArc")
+
+    /// Brighten is the same in light and dark: black on white.
+    static let brightInk = Color(white: 0.067)
+    static let brightButton = Color(red: 0.945, green: 0.937, blue: 0.918)
+    static let brightTag = Color(red: 0.42, green: 0.267, blue: 0.075)
 }
 
-struct CelioPrimaryStyle: ButtonStyle {
+nonisolated enum Metrics {
+    /// Two left edges on every screen: 16 for shapes, 32 for text.
+    static let edge: CGFloat = 16
+    static let text: CGFloat = 32
+    static let nav: CGFloat = 44
+    static let cardCorner: CGFloat = 36
+    static let itemCorner: CGFloat = 24
+    static let sideButton: CGFloat = 128
+    /// How much of the card is above the top of the screen on the summary.
+    static let hidden: CGFloat = 40
+}
+
+extension Font {
+    static func serif(_ size: CGFloat, relativeTo style: TextStyle = .title) -> Font {
+        .custom("InstrumentSerif-Regular", size: size, relativeTo: style)
+    }
+
+    static func serifItalic(_ size: CGFloat, relativeTo style: TextStyle = .title) -> Font {
+        .custom("InstrumentSerif-Italic", size: size, relativeTo: style)
+    }
+
+    static func wordmark(_ size: CGFloat) -> Font { .custom("Poppins-SemiBold", fixedSize: size) }
+}
+
+extension Text {
+    /// Large serif lines sit close together.
+    func headline(_ font: Font) -> some View {
+        self.font(font).tracking(-0.5).lineHeight(.multiple(factor: 1.02))
+    }
+}
+
+/// How things move. The plate lands a breath after the card it sits on.
+extension Animation {
+    static let card = Animation.spring(response: 0.405, dampingFraction: 1)
+    static let plate = Animation.spring(response: 0.483, dampingFraction: 0.84)
+    static let arrive = Animation.timingCurve(0.32, 0.72, 0, 1, duration: 0.52)
+}
+
+/// Every button gives a little under a finger.
+struct PressStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 4)
-            .foregroundStyle(CelioColor.onAction)
-            .background(CelioColor.action, in: Capsule())
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.975 : 1)
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.3, bounce: 0.15),
-                       value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .opacity(configuration.isPressed && reduceMotion ? 0.8 : 1)
+            .animation(.timingCurve(0.32, 0.72, 0, 1, duration: 0.2), value: configuration.isPressed)
     }
 }
 
-struct CelioGlassFrame: ViewModifier {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+/// The wide rounded buttons.
+struct PillStyle: ButtonStyle {
+    enum Kind { case action, card, paper }
 
-    func body(content: Content) -> some View {
-        if reduceTransparency {
-            content.background(CelioColor.surface, in: .rect(cornerRadius: 32))
-        } else {
-            content.glassEffect(.regular, in: .rect(cornerRadius: 32))
+    var kind = Kind.action
+    @Environment(\.isCompact) private var isCompact
+
+    func makeBody(configuration: Configuration) -> some View {
+        PressStyle().makeBody(configuration: configuration)
+            .font(.headline)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: isCompact ? 52 : 56)
+            .foregroundStyle(ink)
+            .background(fill, in: .capsule)
+            .contentShape(.capsule)
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .action: CelioColor.action
+        case .card: CelioColor.cardAction
+        case .paper: CelioColor.paper
         }
+    }
+
+    private var ink: Color {
+        switch kind {
+        case .action: CelioColor.onAction
+        case .card: CelioColor.onCardAction
+        case .paper: CelioColor.ink
+        }
+    }
+}
+
+extension View {
+    /// The ivory pieces that sit on the background: tiles, answers, and slips.
+    func paper(_ color: Color = CelioColor.paper, corner: CGFloat = Metrics.itemCorner) -> some View {
+        background(color, in: .rect(cornerRadius: corner, style: .continuous))
+    }
+
+    /// Controls that float above a screen, in iPhone's own glass.
+    func floating(in shape: some Shape) -> some View {
+        glassEffect(.regular.interactive(), in: shape)
+    }
+}
+
+/// The back and close buttons.
+struct RoundButton: View {
+    let label: LocalizedStringKey
+    let symbol: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .frame(width: Metrics.nav, height: Metrics.nav)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .floating(in: .circle)
+        .accessibilityLabel(Text(label))
+    }
+}
+
+struct CelioMark: View {
+    let size: CGFloat
+
+    var body: some View {
+        Canvas { context, area in
+            context.scaleBy(x: area.width / 100, y: area.height / 100)
+            let teal = Gradient(colors: [Color(red: 0.141, green: 0.651, blue: 0.608), Color(red: 0.271, green: 0.808, blue: 0.765)])
+            context.fill(Path(ellipseIn: CGRect(x: 14, y: 20, width: 68, height: 68)),
+                         with: .linearGradient(teal, startPoint: CGPoint(x: 14, y: 88), endPoint: CGPoint(x: 82, y: 20)))
+            var short = Path()
+            short.move(to: CGPoint(x: 32.5, y: 50.5))
+            short.addLine(to: CGPoint(x: 45, y: 63))
+            context.stroke(short, with: .color(.white), style: StrokeStyle(lineWidth: 10, lineCap: .round))
+            var long = Path()
+            long.move(to: CGPoint(x: 41.2, y: 59.7))
+            long.addLine(to: CGPoint(x: 86.5, y: 12.7))
+            long.addLine(to: CGPoint(x: 89.5, y: 15.3))
+            long.addLine(to: CGPoint(x: 48.8, y: 66.3))
+            long.closeSubpath()
+            context.fill(long, with: .color(.white))
+            context.fill(Path(ellipseIn: CGRect(x: 40, y: 58, width: 10, height: 10)), with: .color(.white))
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
 struct CelioWordmark: View {
+    var size: CGFloat = 22
+
     var body: some View {
-        // Temporary typographic wordmark until the supplied logo artwork is available.
-        HStack(alignment: .top, spacing: 4) {
-            Text("Celio").font(.system(.title2, design: .rounded).weight(.bold))
-            Circle().fill(CelioColor.action).frame(width: 8, height: 8)
-                .accessibilityHidden(true)
+        HStack(spacing: size * 0.18) {
+            CelioMark(size: size * 1.5)
+            Text(verbatim: "Celio").font(.wordmark(size)).tracking(-size * 0.02)
         }
-        .foregroundStyle(CelioColor.ink)
+        .padding(.leading, -size * 0.2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Celio")
-    }
-}
-
-struct OfflineLabel: View {
-    var body: some View {
-        Label("On this iPhone", systemImage: "iphone")
-            .font(.caption.weight(.medium))
-            .foregroundStyle(CelioColor.sageInk)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(CelioColor.sage, in: Capsule())
-    }
-}
-
-struct DraftLabel: View {
-    var body: some View {
-        Label("Draft · design preview", systemImage: "pencil")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(CelioColor.cautionInk)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(CelioColor.caution, in: Capsule())
-    }
-}
-
-struct ExchangePreview: View {
-    let language: ExchangeLanguage
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("YOUR EXCHANGE")
-                        .font(.caption2.weight(.semibold)).tracking(1.4)
-                        .foregroundStyle(CelioColor.tertiaryInk)
-                    Text("Celiac disease")
-                        .font(.system(.largeTitle, design: .serif))
-                        .foregroundStyle(CelioColor.ink)
-                }
-                Spacer(minLength: 8)
-                Text(verbatim: language.stamp)
-                    .font(.system(.title3, design: .serif).weight(.medium))
-                    .foregroundStyle(CelioColor.stamp)
-                    .frame(width: 56, height: 56)
-                    .overlay(Circle().strokeBorder(CelioColor.stamp, lineWidth: 1.5))
-                    .rotationEffect(.degrees(-12))
-                    .accessibilityHidden(true)
-            }
-            Text("Your needs, clearly communicated. At the table or before you arrive.")
-                .font(.body)
-                .foregroundStyle(CelioColor.secondaryInk)
-                .fixedSize(horizontal: false, vertical: true)
-            Rectangle().fill(CelioColor.line).frame(height: 1)
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    Text(verbatim: language.nativeName).font(.subheadline.weight(.medium))
-                    Spacer()
-                    DraftLabel()
-                }
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(verbatim: language.nativeName).font(.subheadline.weight(.medium))
-                    DraftLabel()
-                }
-            }
-            .foregroundStyle(CelioColor.sageInk)
-        }
-        .padding(24)
-        .background(CelioColor.surface, in: .rect(cornerRadius: 26))
-        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(CelioColor.line, lineWidth: 1))
-        .padding(6)
-        .modifier(CelioGlassFrame())
     }
 }
