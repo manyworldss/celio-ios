@@ -1,0 +1,64 @@
+# Builds Celio on GitHub's Mac and takes a picture of each screen in the simulator.
+# Runs for claude/ branches only, or by hand from the Actions tab.
+name: Build
+on:
+  push:
+    branches: ["claude/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # A minute instead of ten, so a mistake in the Swift shows up right away.
+  # It uses the iOS 26 tools, the oldest iPhone software Celio runs on.
+  swift:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Swift
+        run: |
+          find Celio-ios -name "*.swift" -print0 | xargs -0 xcrun -sdk iphonesimulator swiftc -typecheck \
+            -target arm64-apple-ios26.0-simulator -swift-version 6 -D DEBUG \
+            -default-isolation MainActor \
+            -enable-upcoming-feature MemberImportVisibility \
+            -enable-upcoming-feature NonisolatedNonsendingByDefault \
+            -enable-upcoming-feature InferIsolatedConformances
+
+  pictures:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phone: iPhone 17
+            sets: light tour dark languages large contrast opening
+          - phone: iPhone 13 mini
+            sets: small
+    name: ${{ matrix.phone }}
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Celio-ios.xcodeproj -scheme Celio-ios -configuration Debug \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|BUILD|error " | sort -u
+      - name: Start an iPhone
+        run: |
+          xcrun simctl list runtimes
+          xcrun simctl create Celio "${{ matrix.phone }}"
+          xcrun simctl boot Celio
+      - name: Take pictures
+        timeout-minutes: 20
+        run: bash .github/pictures.sh ${{ matrix.sets }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.phone }}
+          path: pictures
