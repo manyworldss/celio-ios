@@ -79,10 +79,18 @@ private struct Slip: View {
             .foregroundStyle(answer == .unsure ? CelioColor.onSand : CelioColor.ink)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .paper(answer == .unsure ? CelioColor.sand : CelioColor.paper)
+            .modifier(SlipFill(isUnsure: answer == .unsure))
             .contentShape(.rect)
         }
         .buttonStyle(PressStyle())
         .accessibilityHint("Goes back to this question")
+    }
+}
+
+private struct SlipFill: ViewModifier {
+    let isUnsure: Bool
+
+    func body(content: Content) -> some View {
+        if isUnsure { content.sand() } else { content.paper() }
     }
 }

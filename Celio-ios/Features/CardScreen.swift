@@ -118,7 +118,7 @@ private struct CardWords: View {
             .padding(.vertical, isSnug ? 12 : 16)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .paper(CelioColor.sand)
+            .sand()
             .padding(.horizontal, Metrics.edge - Metrics.text)
             .padding(.vertical, isSnug ? 12 : 24)
             .arrives(4.8)

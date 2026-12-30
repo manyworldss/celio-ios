@@ -152,8 +152,8 @@ private struct AnswerRow: View {
             .foregroundStyle(ink)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: layout.isCompact ? 56 : 64)
-            .background { fill }
-            .clipShape(.rect(cornerRadius: Metrics.itemCorner, style: .continuous))
+            .background { fill.clipShape(.rect(cornerRadius: Metrics.itemCorner, style: .continuous)) }
+            .background { paper }
             .contentShape(.rect)
         }
         .buttonStyle(PressStyle())
@@ -164,20 +164,23 @@ private struct AnswerRow: View {
         .accessibilityAddTraits(isPicked ? .isSelected : [])
     }
 
+    /// The two answers that weren't picked lie flat on the background.
+    private var paper: some View {
+        RoundedRectangle(cornerRadius: Metrics.itemCorner, style: .continuous)
+            .fill((isBeingRead ? CelioColor.heard : CelioColor.paper).lifted)
+            .opacity(exchange.answer == nil || isPicked ? 1 : 0)
+            .animation(.easeOut(duration: 0.3), value: exchange.answer)
+    }
+
     private var fill: some View {
-        ZStack {
-            Rectangle().fill(isBeingRead ? CelioColor.heard : CelioColor.paper)
-                .opacity(exchange.answer == nil || isPicked ? 1 : 0)
-                .animation(.easeOut(duration: 0.3), value: exchange.answer)
-            GeometryReader { proxy in
-                Circle()
-                    .fill(answer == .unsure ? CelioColor.sand : CelioColor.picked)
-                    .frame(width: proxy.size.width * 2.2, height: proxy.size.width * 2.2)
-                    .scaleEffect(isPicked || reduceMotion ? 1 : 0.001)
-                    .position(touch)
-                    .opacity(isPicked ? 1 : 0)
-                    .animation(isPicked ? .arrive : .easeOut(duration: 0.2), value: isPicked)
-            }
+        GeometryReader { proxy in
+            Circle()
+                .fill(answer == .unsure ? CelioColor.sand : CelioColor.picked)
+                .frame(width: proxy.size.width * 2.2, height: proxy.size.width * 2.2)
+                .scaleEffect(isPicked || reduceMotion ? 1 : 0.001)
+                .position(touch)
+                .opacity(isPicked ? 1 : 0)
+                .animation(isPicked ? .arrive : .easeOut(duration: 0.2), value: isPicked)
         }
     }
 

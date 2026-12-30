@@ -106,7 +106,8 @@ struct StageView: View {
         voice.stop()
         switch exchange.screen {
         case .questions: exchange.back()
-        case .card, .note, .answers: exchange.open(.home)
+        case .answers: exchange.open(.questions) // their answers are still there
+        case .card, .note: exchange.open(.home)
         case .opening, .welcome, .home: break
         }
     }

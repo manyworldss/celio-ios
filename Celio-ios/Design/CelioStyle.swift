@@ -32,6 +32,15 @@ enum CelioColor {
     static let brightTag = Color(red: 0.42, green: 0.267, blue: 0.075)
 }
 
+extension ShapeStyle {
+    /// In light, a soft shadow lifts a shape off the ivory. In dark, a thin light along its top edge does.
+    var lifted: some ShapeStyle {
+        shadow(.drop(color: Color("lift"), radius: 1, y: 1))
+            .shadow(.drop(color: Color("lift"), radius: 5, y: 4))
+            .shadow(.inner(color: Color("glint"), radius: 0.5, y: 1))
+    }
+}
+
 nonisolated enum Metrics {
     /// Two left edges on every screen: 16 for shapes, 32 for text.
     static let edge: CGFloat = 16
@@ -97,7 +106,7 @@ struct PillStyle: ButtonStyle {
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: isCompact ? 52 : 56)
             .foregroundStyle(ink)
-            .background(fill, in: .capsule)
+            .background(fill.lifted, in: .capsule)
             .contentShape(.capsule)
     }
 
@@ -120,8 +129,13 @@ struct PillStyle: ButtonStyle {
 
 extension View {
     /// The ivory pieces that sit on the background: tiles, answers, and slips.
-    func paper(_ color: Color = CelioColor.paper, corner: CGFloat = Metrics.itemCorner) -> some View {
-        background(color, in: .rect(cornerRadius: corner, style: .continuous))
+    func paper(corner: CGFloat = Metrics.itemCorner) -> some View {
+        background(CelioColor.paper.lifted, in: .rect(cornerRadius: corner, style: .continuous))
+    }
+
+    /// The sand box, for what matters most. It lies flat.
+    func sand() -> some View {
+        background(CelioColor.sand, in: .rect(cornerRadius: Metrics.itemCorner, style: .continuous))
     }
 
     /// Controls that float above a screen, in iPhone's own glass.
