@@ -18,6 +18,7 @@ struct StageView: View {
                               height: proxy.size.height + safeArea.top + safeArea.bottom)
             stage
                 .onChange(of: size, initial: true) { layout.fit(size, safeArea: safeArea) }
+                .onChange(of: safeArea) { layout.fit(size, safeArea: safeArea) }
                 .ignoresSafeArea()
         }
         .ignoresSafeArea(.keyboard)

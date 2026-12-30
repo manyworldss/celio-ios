@@ -28,8 +28,13 @@ jobs:
             -enable-upcoming-feature InferIsolatedConformances
 
   pictures:
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [light, dark, languages, opening]
+    name: ${{ matrix.set }}
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
@@ -43,12 +48,13 @@ jobs:
       - name: Start an iPhone
         run: xcrun simctl boot "iPhone 17"
       - name: Take pictures
-        run: bash .github/pictures.sh
+        timeout-minutes: 5
+        run: bash .github/pictures.sh ${{ matrix.set }}
       - name: Small previews in the log
         if: always()
         run: bash .github/previews.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pictures
+          name: ${{ matrix.set }}
           path: pictures
