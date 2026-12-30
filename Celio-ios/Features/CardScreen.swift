@@ -115,6 +115,7 @@ private struct CardWords: View {
                 }
             }
             .font(isSnug ? .subheadline.weight(.medium) : .body.weight(.medium))
+            .lineSpacing(isSnug ? 0 : 2)
             .padding(.vertical, isSnug ? 12 : 16)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -157,9 +157,23 @@ extension View {
     }
 
     /// Controls that float above a screen, in iPhone's own glass.
-    func floating(in shape: some Shape) -> some View {
-        glassEffect(.regular.interactive(), in: shape)
+    func floating(in shape: some Shape) -> some View { modifier(Floating(shape: shape)) }
+}
+
+/// Glass takes its light or dark look from the phone, but the card is green in both and Brighten
+/// is white in both, so the glass follows what's behind it.
+private struct Floating<S: Shape>: ViewModifier {
+    let shape: S
+    @Environment(Exchange.self) private var exchange
+    @Environment(\.colorScheme) private var phone
+
+    func body(content: Content) -> some View {
+        content
+            .glassEffect(.regular.tint(isOnCard ? nil : CelioColor.paper.opacity(0.8)).interactive(), in: shape)
+            .environment(\.colorScheme, !isOnCard ? phone : exchange.isBright ? .light : .dark)
     }
+
+    private var isOnCard: Bool { exchange.screen == .card }
 }
 
 /// The back and close buttons.

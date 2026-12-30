@@ -43,8 +43,8 @@ jobs:
       - name: Start an iPhone
         run: xcrun simctl boot "iPhone 17"
       - name: Take pictures
-        timeout-minutes: 15
-        run: bash .github/pictures.sh light dark opening languages
+        timeout-minutes: 20
+        run: bash .github/pictures.sh light dark opening tour languages contrast large small ios26
       - name: Small previews in the log
         if: always()
         run: bash .github/previews.sh
@@ -53,47 +53,3 @@ jobs:
         with:
           name: pictures
           path: pictures
-
-  # The same pictures on iOS 26, on a Mac that's easier to get. Its Xcode can't open Celio's
-  # project, so this makes a throwaway one from the same files.
-  ios26:
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build
-        run: |
-          set -o pipefail
-          brew install --quiet xcodegen >/dev/null 2>&1
-          mkdir throwaway && cat > throwaway/project.yml <<'YML'
-          name: Celio-ios
-          options: { bundleIdPrefix: celio.check }
-          targets:
-            Celio-ios:
-              type: application
-              platform: iOS
-              deploymentTarget: "26.0"
-              sources: [{ path: ../Celio-ios }]
-              settings:
-                INFOPLIST_FILE: ../Info.plist
-                GENERATE_INFOPLIST_FILE: YES
-                INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
-                SWIFT_VERSION: "6.0"
-                SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
-                SWIFT_APPROACHABLE_CONCURRENCY: YES
-                SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
-                TARGETED_DEVICE_FAMILY: "1"
-          YML
-          xcodegen --quiet --spec throwaway/project.yml --project throwaway
-          xcodebuild build -project throwaway/Celio-ios.xcodeproj -scheme Celio-ios -configuration Debug \
-            -destination "generic/platform=iOS Simulator" -derivedDataPath build ARCHS=arm64 \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|BUILD|error " | sort -u
-      - name: Start an iPhone
-        run: xcrun simctl boot "iPhone 17"
-      - name: Take pictures
-        timeout-minutes: 15
-        run: bash .github/pictures.sh light dark opening languages
-      - name: Small previews in the log
-        if: always()
-        run: bash .github/previews.sh

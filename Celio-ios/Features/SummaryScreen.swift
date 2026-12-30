@@ -60,7 +60,7 @@ private struct Slip: View {
         let answer = exchange.answers[question] ?? .unsure
         Button { exchange.revisit(question) } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: question.statement(for: answer) ?? question.english)
+                Text(verbatim: (question.statement(for: answer) ?? question.english).settled)
                     .headline(28, spacing: 1.12, relativeTo: .title)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)

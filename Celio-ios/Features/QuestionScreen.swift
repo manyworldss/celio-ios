@@ -58,8 +58,8 @@ struct QuestionScene: View {
 
     /// The question in English. Once there's an answer, what that answer means.
     private var underline: some View {
-        Text(verbatim: exchange.answer.flatMap(exchange.question.statement)
-             ?? (exchange.language == .english ? "" : exchange.question.english))
+        Text(verbatim: (exchange.answer.flatMap(exchange.question.statement)
+             ?? (exchange.language == .english ? "" : exchange.question.english)).settled)
             .font(.subheadline)
             .fixedSize(horizontal: false, vertical: true)
     }

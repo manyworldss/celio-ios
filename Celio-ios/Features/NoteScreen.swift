@@ -21,8 +21,9 @@ struct NoteScene: View {
             CardTag(leading: exchange.isReadingNoteInEnglish ? "In English" : exchange.language.nativeName)
                 .foregroundStyle(CelioColor.sand)
             ZStack(alignment: .topLeading) {
-                Text(verbatim: exchange.shownNote)
+                Text(verbatim: exchange.shownNote.settled)
                     .font(font)
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                     .environment(\.locale, Locale(identifier: exchange.noteLanguage.rawValue))

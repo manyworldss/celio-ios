@@ -68,4 +68,25 @@ nonisolated extension String {
     var keepingPunctuationAttached: String {
         replacing(/\ ([?!:;])/) { "\u{A0}\($0.output.1)" }
     }
+
+    /// Ready to show: the last two words stay together, so a line never holds one short word alone.
+    var settled: String {
+        let text = keepingPunctuationAttached
+        guard let last = text.lastIndex(of: " "),
+              let before = text[..<last].lastIndex(of: " "),
+              text.distance(from: before, to: text.endIndex) <= 18
+        else { return text }
+        return text.replacingCharacters(in: last...last, with: "\u{A0}")
+    }
+
+    /// The end of a word, counting from one. The start of the text for none, and the end for too many.
+    func end(ofWord count: Int) -> String.Index {
+        guard count > 0 else { return startIndex }
+        var seen = 0
+        for index in indices where self[index] == " " || self[index] == "\u{A0}" {
+            seen += 1
+            if seen == count { return index }
+        }
+        return endIndex
+    }
 }

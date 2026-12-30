@@ -5,6 +5,18 @@ import UIKit
 /// have to turn white on the green card, and SwiftUI has no setting for that.
 @main
 final class MyApp: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // The note's three choices, at the size of the text around them. SwiftUI can't set this.
+        let choices = UISegmentedControl.appearance()
+        let font = UIFontMetrics(forTextStyle: .subheadline)
+        choices.setTitleTextAttributes([.font: font.scaledFont(for: .systemFont(ofSize: 15, weight: .medium), maximumPointSize: 19),
+                                        .foregroundColor: UIColor(named: "soft") ?? .secondaryLabel], for: .normal)
+        choices.setTitleTextAttributes([.font: font.scaledFont(for: .systemFont(ofSize: 15, weight: .semibold), maximumPointSize: 19),
+                                        .foregroundColor: UIColor(named: "ink") ?? .label], for: .selected)
+        return true
+    }
+
     func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
