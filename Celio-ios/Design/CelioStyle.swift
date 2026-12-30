@@ -32,12 +32,16 @@ enum CelioColor {
     static let brightTag = Color(red: 0.42, green: 0.267, blue: 0.075)
 }
 
-extension ShapeStyle {
-    /// In light, a soft shadow lifts a shape off the ivory. In dark, a thin light along its top edge does.
-    var lifted: some ShapeStyle {
-        shadow(.drop(color: Color("lift"), radius: 1, y: 1))
-            .shadow(.drop(color: Color("lift"), radius: 5, y: 4))
-            .shadow(.inner(color: Color("glint"), radius: 0.5, y: 1))
+/// In light, a soft shadow lifts a shape off the ivory. In dark, a thin light along its top edge does.
+struct Lifted<S: InsettableShape>: View {
+    let color: Color
+    let shape: S
+
+    var body: some View {
+        shape.fill(color)
+            .shadow(color: Color("lift"), radius: 1, y: 1)
+            .shadow(color: Color("lift"), radius: 5, y: 4)
+            .overlay { shape.strokeBorder(LinearGradient(colors: [Color("glint"), .clear], startPoint: .top, endPoint: .center)) }
     }
 }
 
@@ -54,21 +58,35 @@ nonisolated enum Metrics {
 }
 
 extension Font {
-    static func serif(_ size: CGFloat, relativeTo style: TextStyle = .title) -> Font {
-        .custom("InstrumentSerif-Regular", size: size, relativeTo: style)
-    }
-
-    static func serifItalic(_ size: CGFloat, relativeTo style: TextStyle = .title) -> Font {
-        .custom("InstrumentSerif-Italic", size: size, relativeTo: style)
-    }
-
     static func wordmark(_ size: CGFloat) -> Font { .custom("Poppins-SemiBold", fixedSize: size) }
 }
 
-extension Text {
-    /// Large serif lines sit close together.
-    func headline(_ font: Font) -> some View {
-        self.font(font).tracking(-0.5).lineHeight(.multiple(factor: 1.02))
+/// The big serif lines. They sit close together, and the extra room the font keeps above
+/// its letters is taken out so they line up with the shapes around them.
+private struct Headline: ViewModifier {
+    let isItalic: Bool
+    let spacing: CGFloat
+    @ScaledMetric private var size: CGFloat
+
+    init(size: CGFloat, isItalic: Bool, spacing: CGFloat, style: Font.TextStyle) {
+        self.isItalic = isItalic
+        self.spacing = spacing
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .font(.custom(isItalic ? "InstrumentSerif-Italic" : "InstrumentSerif-Regular", fixedSize: size))
+            .tracking(-size * 0.012)
+            .lineHeight(.multiple(factor: spacing))
+            .offset(y: -size * 0.15)
+    }
+}
+
+extension View {
+    func headline(_ size: CGFloat, isItalic: Bool = false, spacing: CGFloat = 1.02,
+                  relativeTo style: Font.TextStyle = .largeTitle) -> some View {
+        modifier(Headline(size: size, isItalic: isItalic, spacing: spacing, style: style))
     }
 }
 
@@ -106,7 +124,7 @@ struct PillStyle: ButtonStyle {
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: isCompact ? 52 : 56)
             .foregroundStyle(ink)
-            .background(fill.lifted, in: .capsule)
+            .background { Lifted(color: fill, shape: Capsule()) }
             .contentShape(.capsule)
     }
 
@@ -130,7 +148,7 @@ struct PillStyle: ButtonStyle {
 extension View {
     /// The ivory pieces that sit on the background: tiles, answers, and slips.
     func paper(corner: CGFloat = Metrics.itemCorner) -> some View {
-        background(CelioColor.paper.lifted, in: .rect(cornerRadius: corner, style: .continuous))
+        background { Lifted(color: CelioColor.paper, shape: RoundedRectangle(cornerRadius: corner, style: .continuous)) }
     }
 
     /// The sand box, for what matters most. It lies flat.

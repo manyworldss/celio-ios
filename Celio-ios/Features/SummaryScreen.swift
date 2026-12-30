@@ -5,7 +5,7 @@ struct SummaryScene: View {
 
     var body: some View {
         Text("What they\ntold you")
-            .headline(.serif(layout.isCompact ? 44 : 52, relativeTo: .largeTitle))
+            .headline(layout.isCompact ? 44 : 52)
             .minimumScaleFactor(0.6)
             .accessibilityAddTraits(.isHeader)
             .frame(width: 270, alignment: .leading)
@@ -61,8 +61,7 @@ private struct Slip: View {
         Button { exchange.revisit(question) } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: question.statement(for: answer) ?? question.english)
-                    .font(.serif(28))
-                    .lineHeight(.multiple(factor: 1.12))
+                    .headline(28, spacing: 1.12, relativeTo: .title)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 if answer == .unsure {

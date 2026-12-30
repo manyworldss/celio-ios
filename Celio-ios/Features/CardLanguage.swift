@@ -82,7 +82,7 @@ struct CardLanguageSheet: View {
             dismiss()
         } label: {
             HStack(spacing: 12) {
-                Text(verbatim: language.nativeName).font(.serif(30)).lineHeight(.multiple(factor: 1))
+                Text(verbatim: language.nativeName).headline(30, spacing: 1, relativeTo: .title)
                 Spacer()
                 if language != .english {
                     Text(verbatim: language.englishName).foregroundStyle(CelioColor.soft)

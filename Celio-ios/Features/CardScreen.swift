@@ -98,7 +98,7 @@ private struct CardWords: View {
                 .foregroundStyle(exchange.isBright ? CelioColor.brightTag : CelioColor.sand)
                 .arrives(0)
             Text(verbatim: phrases.title)
-                .headline(.serif(layout.isCompact ? 44 : 52, relativeTo: .largeTitle))
+                .headline(layout.isCompact ? 44 : 52)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)

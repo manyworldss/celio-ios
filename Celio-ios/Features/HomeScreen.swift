@@ -18,7 +18,7 @@ struct HomeGround: View {
 
             ZStack(alignment: .leading) {
                 Text(verbatim: exchange.phrases.greeting)
-                    .headline(.serifItalic(layout.isCompact ? 44 : 52, relativeTo: .largeTitle))
+                    .headline(layout.isCompact ? 44 : 52, isItalic: true)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .id(exchange.language)
@@ -98,7 +98,7 @@ struct HomeScene: View {
         Button { exchange.open(.card) } label: {
             VStack(alignment: .leading, spacing: 8) {
                 Text(verbatim: english.title)
-                    .headline(.serif(layout.isCompact ? 44 : 52, relativeTo: .largeTitle))
+                    .headline(layout.isCompact ? 44 : 52)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .arrives(1)

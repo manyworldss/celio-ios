@@ -27,6 +27,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 final class StageController: UIHostingController<ContentView> {
     private let exchange = Exchange()
+    private var shownStatusBarStyle = UIStatusBarStyle.lightContent
 
     init() { super.init(rootView: ContentView(exchange: exchange)) }
 
@@ -44,14 +45,12 @@ final class StageController: UIHostingController<ContentView> {
 
     override var preferredStatusBarUpdateAnimation: UIStatusBarAnimation { .fade }
 
-    /// Staff read the card as a full page, so the line at the bottom steps aside.
-    override var prefersHomeIndicatorAutoHidden: Bool { exchange.screen == .card }
-
     /// Runs again whenever something it read changes.
     override func updateProperties() {
         super.updateProperties()
-        _ = (exchange.screen, exchange.isBright, exchange.isCardPulled)
+        let style = preferredStatusBarStyle
+        guard style != shownStatusBarStyle else { return }
+        shownStatusBarStyle = style
         UIView.animate(withDuration: 0.3) { self.setNeedsStatusBarAppearanceUpdate() }
-        setNeedsUpdateOfHomeIndicatorAutoHidden()
     }
 }

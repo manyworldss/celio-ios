@@ -42,6 +42,8 @@ struct StageView: View {
         .coordinateSpace(.named("stage"))
         .contentShape(.rect)
         .simultaneousGesture(backSwipe)
+        // Staff read the card as a full page, so the line at the bottom steps aside.
+        .persistentSystemOverlays(exchange.screen == .card ? .hidden : .automatic)
         .accessibilityAction(.escape, back)
     }
 

@@ -6,13 +6,17 @@ app=$(find build/Build/Products -name "Celio-ios.app" -maxdepth 2 | head -1)
 id=$(defaults read "$PWD/$app/Info" CFBundleIdentifier)
 mkdir -p pictures
 xcrun simctl bootstatus booted -b >/dev/null
-xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4
+xcrun simctl status_bar booted override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularBars 4
 xcrun simctl install booted "$app"
 
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; } # seconds, command
 picture() { # name, seconds to wait, launch arguments
-  xcrun simctl launch --terminate-running-process booted "$id" "${@:3}" >/dev/null
+  limit 30 xcrun simctl launch --terminate-running-process booted "$id" "${@:3}" >/dev/null || echo "$1 was slow to open"
   sleep "$2"
-  xcrun simctl io booted screenshot --type=jpeg "pictures/$1.jpg" 2>/dev/null
+  if ! limit 15 xcrun simctl io booted screenshot --type=jpeg "pictures/$1.jpg" 2>/dev/null; then
+    echo "$1 is stuck"
+    [ -f pictures/stuck.txt ] || limit 20 sample Celio-ios 2 -file pictures/stuck.txt >/dev/null 2>&1 || true
+  fi
 }
 
 case $1 in

@@ -43,6 +43,7 @@ struct PlateView: View {
                 Circle().fill(LinearGradient(stops: shine, startPoint: UnitPoint(x: 0.1, y: -0.07), endPoint: UnitPoint(x: 0.9, y: 1.07)))
             }
             .overlay { well }
+            .frame(width: Self.radius * 2, height: Self.radius * 2)
     }
 
     private var isDark: Bool { colorScheme == .dark }
@@ -95,6 +96,7 @@ private struct PlateShadow: View {
                 soft(color, strength: 0.34, edge: 480, spread: 35, drop: 6)
                 soft(color, strength: 0.34, edge: 470, spread: 45, drop: 50)
                 Circle().stroke(color.opacity(0.16), lineWidth: 1.5)
+                    .frame(width: PlateView.radius * 2, height: PlateView.radius * 2)
             } else {
                 soft(color, strength: 0.55, edge: 470, spread: 45, drop: 60)
                 soft(color, strength: 0.3, edge: 480, spread: 12, drop: 14)

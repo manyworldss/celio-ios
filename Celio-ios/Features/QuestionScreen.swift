@@ -46,9 +46,7 @@ struct QuestionScene: View {
                 .foregroundStyle(CelioColor.sand)
             SpokenText(sentences: [exchange.phrases.questions[exchange.question.rawValue]], first: 0,
                        clip: .question(exchange.question), language: exchange.language, color: CelioColor.onCard)
-                .font(.serif(size))
-                .tracking(-0.5)
-                .lineHeight(.multiple(factor: 1.02))
+                .headline(size)
                 .accessibilityAddTraits(.isHeader)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -142,8 +140,7 @@ private struct AnswerRow: View {
         } label: {
             HStack {
                 Text(verbatim: exchange.phrases.answers[answer.rawValue])
-                    .font(.serif(layout.isCompact ? 28 : 34))
-                    .lineHeight(.multiple(factor: 1))
+                    .headline(layout.isCompact ? 28 : 34, spacing: 1, relativeTo: .title)
                 Spacer(minLength: 12)
                 if exchange.language != .english { Text(verbatim: answer.english) }
             }
@@ -166,8 +163,8 @@ private struct AnswerRow: View {
 
     /// The two answers that weren't picked lie flat on the background.
     private var paper: some View {
-        RoundedRectangle(cornerRadius: Metrics.itemCorner, style: .continuous)
-            .fill((isBeingRead ? CelioColor.heard : CelioColor.paper).lifted)
+        Lifted(color: isBeingRead ? CelioColor.heard : CelioColor.paper,
+               shape: RoundedRectangle(cornerRadius: Metrics.itemCorner, style: .continuous))
             .opacity(exchange.answer == nil || isPicked ? 1 : 0)
             .animation(.easeOut(duration: 0.3), value: exchange.answer)
     }

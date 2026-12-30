@@ -7,8 +7,8 @@ struct WelcomeScene: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Less explaining.").headline(.serif(size)).arrives(0)
-                Text("More experiencing.").headline(.serifItalic(size)).arrives(1)
+                Text("Less explaining.").headline(size).arrives(0)
+                Text("More experiencing.").headline(size, isItalic: true).arrives(1)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -19,7 +19,6 @@ struct WelcomeScene: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 16)
                 .padding(.bottom, 24)
-                .padding(.trailing, 24)
                 .arrives(2)
             Button("Get started", action: start)
                 .buttonStyle(PillStyle(kind: .card))

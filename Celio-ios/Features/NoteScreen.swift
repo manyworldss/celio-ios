@@ -49,7 +49,7 @@ struct NoteGround: View {
             RoundButton(label: "Back", symbol: "chevron.left") { exchange.open(.home) }
                 .padding(.leading, Metrics.edge)
             Text("Who’s it for?")
-                .headline(.serif(layout.isCompact ? 44 : 52, relativeTo: .largeTitle))
+                .headline(layout.isCompact ? 44 : 52)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
